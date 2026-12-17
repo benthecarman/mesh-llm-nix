@@ -41,7 +41,7 @@
     with subtest("the bundled native runtime is discovered"):
         output = machine.succeed("sudo -u mesh-llm HOME=/var/lib/mesh-llm mesh-llm runtime list 2>&1")
         print(output)
-        assert "meshllm-native-runtime-linux" in output, output
+        assert "skippy-native-runtime-linux" in output, output
 
     with subtest("firewall opens the configured ports"):
         machine.succeed("iptables -S | grep -q 'dport 3131'")

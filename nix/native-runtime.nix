@@ -12,7 +12,8 @@
   vulkan-headers,
   vulkan-loader,
   llama-cpp-skippy,
-  meshLlmSrc,
+  skippySrc,
+  skippyVersion,
   backend ? "cpu",
   # CUDA: a CMake architecture list such as "86;120". Defaults to the
   # package set's cudaCapabilities.
@@ -32,14 +33,12 @@ let
   effectiveStdenv = if isCuda then cudaPackages.backendStdenv else stdenv;
   hostPlatform = effectiveStdenv.hostPlatform;
 
-  releaseVersion = lib.trim (
-    builtins.readFile "${meshLlmSrc}/skippy/crates/skippy-native-runtime/RUNTIME_VERSION"
-  );
+  releaseVersion = skippyVersion;
   arch = hostPlatform.parsed.cpu.name;
   target = "${arch}-unknown-linux-gnu";
   platform = "linux-${arch}";
   flavor = if isCuda then "cuda${cudaPackages.cudaMajorVersion}" else backend;
-  runtimeId = "meshllm-native-runtime-${platform}-${flavor}";
+  runtimeId = "skippy-native-runtime-${platform}-${flavor}";
 
   # nvcc flags for cudaArchitectures, in CMAKE_CUDA_ARCHITECTURES syntax.
   # Without them nvcc embeds only PTX for its default architecture, which a
@@ -52,11 +51,13 @@ let
     in
     if arch == "" then
       [ ]
-    else if lib.elem arch [
-      "native"
-      "all"
-      "all-major"
-    ] then
+    else if
+      lib.elem arch [
+        "native"
+        "all"
+        "all-major"
+      ]
+    then
       [ "-arch=${arch}" ]
     else if real != arch then
       [ "--generate-code=arch=compute_${real},code=sm_${real}" ]
@@ -142,7 +143,7 @@ effectiveStdenv.mkDerivation {
     runHook preInstall
 
     buildDir="$PWD"
-    runtimeDir="$out/lib/mesh-llm/native-runtimes/${runtimeId}"
+    runtimeDir="$out/lib/skippy/native-runtimes/${runtimeId}"
     mkdir -p "$runtimeDir/lib"
 
     # Same selection and order as package-native-runtime.sh: every built
@@ -190,17 +191,17 @@ effectiveStdenv.mkDerivation {
     ${lib.optionalString isCuda ''
       mkdir -p "$runtimeDir/tools"
       nvcc -O3 -std=c++17 -cudart shared ${lib.escapeShellArgs cudaGencodeFlags} \
-        "${meshLlmSrc}/skippy/crates/skippy-gpu-bench/native/cuda/membench-fingerprint.cu" \
-        -o "$runtimeDir/tools/mesh-llm-gpu-benchmark"
-      fixRpath "$runtimeDir/tools/mesh-llm-gpu-benchmark" '$ORIGIN/../lib'
-      toolArgs+=(--tool tools/mesh-llm-gpu-benchmark)
+        "${skippySrc}/crates/skippy-gpu-bench/native/cuda/membench-fingerprint.cu" \
+        -o "$runtimeDir/tools/skippy-gpu-benchmark"
+      fixRpath "$runtimeDir/tools/skippy-gpu-benchmark" '$ORIGIN/../lib'
+      toolArgs+=(--tool tools/skippy-gpu-benchmark)
     ''}
 
     python3 ${./write-runtime-manifest.py} \
       --root "$runtimeDir" \
       --id ${runtimeId} \
       --release-version ${releaseVersion} \
-      --ffi-lib-rs "${meshLlmSrc}/skippy/crates/skippy-ffi/src/lib.rs" \
+      --ffi-lib-rs "${skippySrc}/crates/skippy-ffi/src/lib.rs" \
       --os linux \
       --arch ${arch} \
       --target ${target} \
@@ -222,7 +223,7 @@ effectiveStdenv.mkDerivation {
   passthru = {
     inherit backend runtimeId releaseVersion;
     cudaMajor = if isCuda then cudaPackages.cudaMajorVersion else null;
-    runtimesDir = "lib/mesh-llm/native-runtimes";
+    runtimesDir = "lib/skippy/native-runtimes";
   };
 
   meta = {

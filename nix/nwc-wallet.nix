@@ -28,13 +28,17 @@ rustPlatform.buildRustPackage {
   ];
   dontUseCmakeConfigure = true;
 
-  # The mesh-llm SDK's build scripts run a prebuilt protoc that cannot run on
-  # NixOS. Vendored git crates carry no file checksums, so patch them in place.
+  env.PROTOC = lib.getExe' protobuf "protoc";
+
+  # The mesh-llm SDK's older build scripts run a prebuilt protoc that cannot run
+  # on NixOS. Vendored git crates carry no file checksums, so patch them in place.
   postPatch = ''
-    for buildScript in $(grep -l protoc_bin_vendored "$cargoDepsCopy"/*/build.rs); do
-      substituteInPlace "$buildScript" \
-        --replace-fail 'protoc_bin_vendored::protoc_bin_path().expect("vendored protoc")' \
-          'std::path::PathBuf::from("${lib.getExe' protobuf "protoc"}")'
+    for buildScript in $(grep -l protoc_bin_vendored "$cargoDepsCopy"/*/build.rs || true); do
+      if ! grep -q 'var_os("PROTOC")' "$buildScript"; then
+        substituteInPlace "$buildScript" \
+          --replace-fail 'protoc_bin_vendored::protoc_bin_path().expect("vendored protoc")' \
+            'std::path::PathBuf::from("${lib.getExe' protobuf "protoc"}")'
+      fi
     done
   '';
 
@@ -47,7 +51,7 @@ rustPlatform.buildRustPackage {
 
   meta = {
     description = "Nostr Wallet Connect wallet plugin for MeshLLM";
-    homepage = "https://github.com/benthecarman/nwc-wallet";
+    homepage = "https://github.com/Mesh-LLM/nwc-wallet-plugin";
     license = lib.licenses.asl20;
     mainProgram = "nwc-wallet";
   };

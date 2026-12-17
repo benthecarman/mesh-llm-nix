@@ -9,8 +9,9 @@ from the `mesh-llm-src` flake input. You can point that input at any MeshLLM
 commit, and the rest of the build follows the source:
 
 - Rust dependencies come from the source's `Cargo.lock`.
-- The llama.cpp revision comes from `skippy/llama_cpp/upstream.txt`, and the
-  Skippy patch queue comes from `skippy/llama_cpp/patches`.
+- The Skippy source revision follows `Cargo.lock` (or `scripts/skippy-pin.sh`
+  for crates.io releases); the llama.cpp revision comes from Skippy's
+  `llama_cpp/upstream.txt` and its patch queue from `llama_cpp/patches`.
 - The version comes from the workspace `Cargo.toml`.
 
 The console's pnpm dependencies are the only input that needs a hash. See
@@ -24,22 +25,24 @@ below.
 
 | Package | Contents |
 |---|---|
-| `mesh-llm` (default) | `mesh-llm` and `skippy` with the CPU native runtime |
-| `mesh-llm-cuda` | `mesh-llm` and `skippy` with the CUDA native runtime (unfree) |
-| `mesh-llm-vulkan` | `mesh-llm` and `skippy` with the Vulkan native runtime |
+| `mesh-llm` (default) | `mesh-llm` with the CPU native runtime |
+| `mesh-llm-cuda` | `mesh-llm` with the CUDA native runtime (unfree) |
+| `mesh-llm-vulkan` | `mesh-llm` with the Vulkan native runtime |
 | `skippy` | `skippy` alone, with the CPU native runtime |
-| `mesh-llm-unwrapped` | The host binaries without a native runtime |
+| `mesh-llm-unwrapped` | The `mesh-llm` host binary without a native runtime |
+| `skippy-unwrapped` | The `skippy` binary without a native runtime |
 | `native-runtime-{cpu,cuda,vulkan}` | One native runtime bundle each |
 | `mesh-llm-ui` | The built web console that is embedded in `mesh-llm` |
 | `llama-cpp-skippy` | llama.cpp source with the Skippy patches applied |
-| `nwc-wallet` | The [Nostr Wallet Connect wallet plugin](https://github.com/benthecarman/nwc-wallet) |
+| `nwc-wallet` | The [Nostr Wallet Connect wallet plugin](https://github.com/Mesh-LLM/nwc-wallet-plugin) |
+| `pay-lightning` | The [Lightning payments plugin](https://github.com/Mesh-LLM/ln-payments-plugin) |
 | `ldk-server-wallet` | The [LDK Server wallet plugin](https://github.com/benthecarman/ldk-server-wallet) |
 | `openai-endpoint` | The [external OpenAI-compatible endpoint plugin](https://github.com/Mesh-LLM/openai-endpoint) |
 
 MeshLLM loads its inference engine from a separate native runtime: patched
 llama.cpp shared libraries and a `manifest.json`. Upstream release archives
 put it next to the binary. These packages put it in
-`$out/lib/mesh-llm/native-runtimes`, which the binaries search by default.
+`$out/lib/skippy/native-runtimes`, which the binaries search by default.
 Because of this, MeshLLM does not download a runtime at startup.
 
 ## Run without installing

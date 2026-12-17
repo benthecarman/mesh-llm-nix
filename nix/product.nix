@@ -7,14 +7,13 @@
   meshLlmVersion,
   nativeRuntime,
   pname ? "mesh-llm",
-  programs ? [
-    "mesh-llm"
-    "skippy"
-  ],
+  binPkg ? mesh-llm-unwrapped,
+  version ? meshLlmVersion,
+  programs ? [ "mesh-llm" ],
 }:
 
-# A release-shaped product: the host binaries with a native runtime bundle at
-# <prefix>/lib/mesh-llm/native-runtimes, where both hosts look for one beside
+# A release-shaped product: the host binary with a native runtime bundle at
+# <prefix>/lib/skippy/native-runtimes, where both hosts look for one beside
 # their own executable. The binaries are copied, not linked, because the hosts
 # resolve that location from their canonical executable path.
 #
@@ -26,18 +25,23 @@
 let
   wrapperArgs = [
     "--set-default"
+    "SKIPPY_GLIBC_VERSION"
+    (lib.versions.majorMinor glibc.version)
+    "--set-default"
     "MESH_LLM_GLIBC_VERSION"
     (lib.versions.majorMinor glibc.version)
   ]
   ++ lib.optionals (nativeRuntime.cudaMajor != null) [
+    "--set-default"
+    "SKIPPY_CUDA_TOOLKIT_MAJOR"
+    nativeRuntime.cudaMajor
     "--set-default"
     "MESH_LLM_CUDA_TOOLKIT_MAJOR"
     nativeRuntime.cudaMajor
   ];
 in
 stdenvNoCC.mkDerivation {
-  inherit pname;
-  version = meshLlmVersion;
+  inherit pname version;
 
   dontUnpack = true;
 
@@ -49,7 +53,7 @@ stdenvNoCC.mkDerivation {
     runHook preInstall
 
     for program in ${lib.escapeShellArgs programs}; do
-      install -Dm755 "${mesh-llm-unwrapped}/bin/$program" "$out/bin/.$program-wrapped"
+      install -Dm755 "${binPkg}/bin/$program" "$out/bin/.$program-wrapped"
       makeBinaryWrapper "$out/bin/.$program-wrapped" "$out/bin/$program" \
         ${lib.escapeShellArgs wrapperArgs}
     done
@@ -63,11 +67,11 @@ stdenvNoCC.mkDerivation {
   '';
 
   passthru = {
-    inherit mesh-llm-unwrapped nativeRuntime;
+    inherit binPkg nativeRuntime;
   };
 
-  meta = mesh-llm-unwrapped.meta // {
-    description = "MeshLLM with the ${nativeRuntime.backend} native runtime";
+  meta = binPkg.meta // {
+    description = "${pname} with the ${nativeRuntime.backend} native runtime";
     mainProgram = lib.head programs;
     platforms = lib.platforms.linux;
   };

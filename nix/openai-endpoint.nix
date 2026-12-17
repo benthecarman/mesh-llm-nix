@@ -10,8 +10,7 @@
 # the endpoint's HTTP base URL.
 rustPlatform.buildRustPackage {
   pname = "openai-endpoint";
-  version =
-    (builtins.fromTOML (builtins.readFile "${openaiEndpointSrc}/Cargo.toml")).package.version;
+  version = (builtins.fromTOML (builtins.readFile "${openaiEndpointSrc}/Cargo.toml")).package.version;
 
   src = openaiEndpointSrc;
 

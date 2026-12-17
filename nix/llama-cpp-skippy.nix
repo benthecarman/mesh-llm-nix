@@ -1,12 +1,12 @@
 {
   stdenvNoCC,
   git,
-  meshLlmSrc,
+  skippySrc,
   llamaCppPin,
   llamaCppUpstream,
 }:
 
-# Upstream llama.cpp at MeshLLM's pin with the Skippy patch queue applied.
+# Upstream llama.cpp at Skippy's pin with the Skippy patch queue applied.
 # Mirrors skippy/scripts/prepare-llama.sh: numbered patches first, then the
 # model support and generated family series in their listed order.
 stdenvNoCC.mkDerivation {
@@ -17,7 +17,7 @@ stdenvNoCC.mkDerivation {
 
   nativeBuildInputs = [ git ];
 
-  patchDir = "${meshLlmSrc}/skippy/llama_cpp/patches";
+  patchDir = "${skippySrc}/llama_cpp/patches";
 
   dontConfigure = true;
   # Keep the source exactly as patched; consumers build it.

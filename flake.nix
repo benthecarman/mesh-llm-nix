@@ -13,7 +13,12 @@
     };
     # The NWC wallet plugin, overridable the same way.
     nwc-wallet-src = {
-      url = "github:benthecarman/nwc-wallet";
+      url = "github:Mesh-LLM/nwc-wallet-plugin";
+      flake = false;
+    };
+    # The Lightning payments plugin (pay-lightning), overridable the same way.
+    ln-payments-src = {
+      url = "github:Mesh-LLM/ln-payments-plugin";
       flake = false;
     };
     # The LDK Server wallet plugin, overridable the same way.
@@ -34,6 +39,7 @@
       nixpkgs,
       mesh-llm-src,
       nwc-wallet-src,
+      ln-payments-src,
       ldk-server-wallet-src,
       openai-endpoint-src,
     }:
@@ -52,18 +58,22 @@
         {
           pkgs,
           src ? mesh-llm-src,
+          skippySrc ? null,
           rev ? src.rev or null,
           uiPnpmDepsHash ? null,
           nwcWalletSrc ? nwc-wallet-src,
+          lnPaymentsSrc ? ln-payments-src,
           ldkServerWalletSrc ? ldk-server-wallet-src,
           openaiEndpointSrc ? openai-endpoint-src,
         }:
         pkgs.callPackage ./nix {
           inherit
             src
+            skippySrc
             rev
             uiPnpmDepsHash
             nwcWalletSrc
+            lnPaymentsSrc
             ldkServerWalletSrc
             openaiEndpointSrc
             ;
@@ -103,10 +113,12 @@
             mesh-llm-unwrapped
             mesh-llm-ui
             skippy
+            skippy-unwrapped
             llama-cpp-skippy
             native-runtime-cpu
             native-runtime-vulkan
             nwc-wallet
+            pay-lightning
             ldk-server-wallet
             openai-endpoint
             ;

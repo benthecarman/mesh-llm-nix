@@ -2,6 +2,7 @@
   lib,
   rustPlatform,
   cmake,
+  openssl,
   perl,
   pkg-config,
   protobuf,
@@ -11,61 +12,59 @@
   mesh-llm-ui,
 }:
 
-# The backend-neutral MeshLLM host and the standalone Skippy server. Neither
-# links llama.cpp; both load a native runtime bundle at startup.
+# The backend-neutral MeshLLM host. It does not link llama.cpp; it loads a
+# packaged Skippy native runtime bundle at startup.
 rustPlatform.buildRustPackage {
   pname = "mesh-llm-unwrapped";
   version = meshLlmVersion;
 
   src = meshLlmSrc;
 
-  # Dependencies follow the source's own lock file, so new source pins need
-  # no hash update here.
-  cargoLock.lockFile = "${meshLlmSrc}/Cargo.lock";
+  # Dependencies follow the source's own lock file (including the Skippy git
+  # revision when tracking main), so new source pins need no hash update here.
+  cargoLock = {
+    lockFile = "${meshLlmSrc}/Cargo.lock";
+    allowBuiltinFetchGit = true;
+  };
 
   nativeBuildInputs = [
     cmake # aws-lc-sys
     perl
     pkg-config
   ];
+  buildInputs = [ openssl ];
   dontUseCmakeConfigure = true;
 
   postPatch = ''
     # The repository config adds an sccache wrapper and linker probes that
     # do not apply inside the Nix sandbox.
-    rm .cargo/config.toml
-
-    # protoc-bin-vendored ships a prebuilt binary that cannot run on NixOS.
-    for buildScript in mesh/crates/mesh-llm-plugin/build.rs skippy/crates/skippy-protocol/build.rs; do
-      substituteInPlace "$buildScript" \
-        --replace-fail 'protoc_bin_vendored::protoc_bin_path().expect("vendored protoc")' \
-          'std::path::PathBuf::from("${lib.getExe' protobuf "protoc"}")'
-    done
+    rm -f .cargo/config.toml
 
     cp -r ${mesh-llm-ui} mesh/crates/mesh-llm-ui/dist
   '';
 
-  env.MESH_LLM_BUILD_VERSION = meshLlmBuildVersion;
+  env = {
+    MESH_LLM_BUILD_VERSION = meshLlmBuildVersion;
+    PROTOC = lib.getExe' protobuf "protoc";
+  };
 
-  # Same features as scripts/build-host.sh and the skippy-cli recipes.
+  # Distribution build: embed the web UI and load the dynamic native runtime;
+  # leave onnx-task-runtime off so ort-sys never tries to download binaries.
   cargoBuildFlags = [
     "-p"
     "mesh-llm"
     "--bin"
     "mesh-llm"
-    "-p"
-    "skippy-cli"
-    "--bin"
-    "skippy"
+    "--no-default-features"
     "--features"
-    "mesh-llm/web-ui,mesh-llm/dynamic-native-runtime,mesh-llm/payments,skippy-cli/dynamic-native-runtime"
+    "web-ui,dynamic-native-runtime"
   ];
 
   # The workspace test suites need models, networking, and native runtimes.
   doCheck = false;
 
   meta = {
-    description = "MeshLLM host and Skippy server without a bundled native runtime";
+    description = "MeshLLM host without a bundled native runtime";
     homepage = "https://github.com/Mesh-LLM/mesh-llm";
     license = lib.licenses.mit;
     mainProgram = "mesh-llm";

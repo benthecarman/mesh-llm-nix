@@ -16,14 +16,30 @@
         "type": "github"
       }
     },
+    "ln-payments-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797293844,
+        "narHash": "sha256-Maw1InF7D0gvIkBAWz0JopsRCz0kREJ+8Efj3pth9T4=",
+        "owner": "Mesh-LLM",
+        "repo": "ln-payments-plugin",
+        "rev": "74d061106083998586efd76885cded684997be94",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Mesh-LLM",
+        "repo": "ln-payments-plugin",
+        "type": "github"
+      }
+    },
     "mesh-llm-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1792386307,
-        "narHash": "sha256-1Wv6WGpes/pyFme+fxlu/ErEUngC/QtMS7YqXQogOto=",
+        "lastModified": 1797515445,
+        "narHash": "sha256-tlvHvJIkwefloLXLgdRla5GpGot5K0xFHA7r5CduP34=",
         "owner": "Mesh-LLM",
         "repo": "mesh-llm",
-        "rev": "60697c61755b7280c22d3ab9d9bcf5b663e8ae3b",
+        "rev": "a0337fbd0c5387b98a3f747047a51c03f90c838b",
         "type": "github"
       },
       "original": {
@@ -51,16 +67,16 @@
     "nwc-wallet-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1790891562,
-        "narHash": "sha256-aL2fypr+UPkTTKBip3lS21sxFH+bBhwVni6YrOtQ2G4=",
-        "owner": "benthecarman",
-        "repo": "nwc-wallet",
-        "rev": "bfd21f96f750f079b92c015e247e71376726cf9b",
+        "lastModified": 1797510039,
+        "narHash": "sha256-BtazIM9lRo+wLMwakVBAphWCkh6yjSdWvd9huQjr8SA=",
+        "owner": "Mesh-LLM",
+        "repo": "nwc-wallet-plugin",
+        "rev": "fc0c066ec17e72d57a0beb893d3e7e2f0be183aa",
         "type": "github"
       },
       "original": {
-        "owner": "benthecarman",
-        "repo": "nwc-wallet",
+        "owner": "Mesh-LLM",
+        "repo": "nwc-wallet-plugin",
         "type": "github"
       }
     },
@@ -84,6 +100,7 @@
     "root": {
       "inputs": {
         "ldk-server-wallet-src": "ldk-server-wallet-src",
+        "ln-payments-src": "ln-payments-src",
         "mesh-llm-src": "mesh-llm-src",
         "nixpkgs": "nixpkgs",
         "nwc-wallet-src": "nwc-wallet-src",
