@@ -19,11 +19,11 @@
     "ln-payments-src": {
       "flake": false,
       "locked": {
-        "lastModified": 1797293844,
-        "narHash": "sha256-Maw1InF7D0gvIkBAWz0JopsRCz0kREJ+8Efj3pth9T4=",
+        "lastModified": 1797565268,
+        "narHash": "sha256-x4etJXoCiL9gphm9xqi/kaPPZRhI4Ee/ZSE3BSlf/r0=",
         "owner": "Mesh-LLM",
         "repo": "ln-payments-plugin",
-        "rev": "74d061106083998586efd76885cded684997be94",
+        "rev": "6bdec5fd0c91ac1c68c458c80ab4bf552b864c75",
         "type": "github"
       },
       "original": {
